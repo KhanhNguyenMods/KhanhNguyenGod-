@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>KhanhNguyen Script</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Segoe UI', 'Courier New', monospace;
+            background: #0a0a1a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .container {
+            width: 100%;
+            height: 100%;
+            max-width: 500px;
+            max-height: 900px;
+            background: rgba(10,10,30,0.95);
+            border: 2px solid #00ff88;
+            box-shadow: 0 0 40px rgba(0,255,136,0.15);
+            display: flex;
+            flex-direction: column;
+            padding: 20px 16px;
+            border-radius: 0;
+            position: relative;
+        }
+        @media (min-width: 520px) and (min-height: 700px) {
+            .container {
+                border-radius: 30px;
+                padding: 25px 20px;
+            }
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #1a1a2e;
+        }
+        .header-left h1 {
+            color: #00ff88;
+            font-size: clamp(20px, 4.5vw, 28px);
+            letter-spacing: 1px;
+            line-height: 1.1;
+        }
+        .header-left p {
+            color: #ffaa00;
+            font-size: clamp(10px, 2vw, 14px);
+            margin-top: 2px;
+        }
+        .menu-dots {
+            background: none;
+            border: none;
+            color: #00ff88;
+            font-size: clamp(28px, 5vw, 40px);
+            cursor: pointer;
+            padding: 4px 8px;
+            line-height: 1;
+            transition: 0.2s;
+            flex-shrink: 0;
+        }
+        .menu-dots:active { transform: scale(0.85); }
+        .dropdown-menu {
+            position: absolute;
+            top: 70px;
+            right: 16px;
+            background: #1a1a2e;
+            border: 1px solid #00ff88;
+            border-radius: 16px;
+            padding: 8px 0;
+            min-width: 180px;
+            z-index: 100;
+            opacity: 0;
+            transform: scale(0.9) translateY(-10px);
+            pointer-events: none;
+            transition: 0.25s ease;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+        }
+        .dropdown-menu.show {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            pointer-events: auto;
+        }
+        .dropdown-menu .item {
+            padding: 14px 20px;
+            color: #ccc;
+            font-size: 15px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            border-bottom: 1px solid #222;
+            transition: 0.15s;
+        }
+        .dropdown-menu .item:last-child { border-bottom: none; }
+        .dropdown-menu .item:active {
+            background: #00ff88;
+            color: #000;
+        }
+        .dropdown-menu .item .icon { font-size: 20px; }
+        
+        /* ===== MENU CHỈ CÒN SCRIPT ===== */
+        .menu-grid {
+            display: flex;
+            flex: 1;
+            justify-content: center;
+            align-items: center;
+            padding: 10px 0;
+        }
+        .menu-item {
+            background: #1a1a2e;
+            border-radius: clamp(20px, 3vw, 30px);
+            padding: clamp(30px, 5vw, 50px) clamp(20px, 3vw, 40px);
+            text-align: center;
+            border: 2px solid #00ff88;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-width: 150px;
+            cursor: pointer;
+            transition: 0.25s;
+            box-shadow: 0 0 30px rgba(0,255,136,0.1);
+        }
+        .menu-item:active {
+            transform: scale(0.94);
+            box-shadow: 0 0 50px rgba(0,255,136,0.3);
+        }
+        .menu-item .icon {
+            font-size: clamp(50px, 10vw, 80px);
+            display: block;
+            line-height: 1.2;
+        }
+        .menu-item .name {
+            color: #00ff88;
+            font-size: clamp(18px, 3vw, 28px);
+            font-weight: bold;
+            margin-top: 12px;
+        }
+        .menu-item .desc {
+            color: #888;
+            font-size: clamp(10px, 1.5vw, 14px);
+            margin-top: 4px;
+        }
+        .footer {
+            text-align: center;
+            flex-shrink: 0;
+            padding-top: 10px;
+            color: #333;
+            font-size: clamp(8px, 1.2vw, 11px);
+        }
+        ::-webkit-scrollbar { display: none; }
+
+        /* ===== POPUP SCRIPT ===== */
+        .script-popup {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.88);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .script-popup.show { display: flex; }
+        .script-box {
+            background: #0f0f1a;
+            border-radius: 24px;
+            padding: 25px 20px;
+            max-width: 400px;
+            width: 100%;
+            border: 2px solid #00ff88;
+            text-align: center;
+            position: relative;
+        }
+        .script-box .close-btn {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            background: none;
+            border: none;
+            color: #ff4444;
+            font-size: 28px;
+            cursor: pointer;
+        }
+        .script-box h2 {
+            color: #00ff88;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+        .script-box textarea {
+            width: 100%;
+            padding: 12px;
+            background: #1a1a2a;
+            border: 1px solid #00ff88;
+            border-radius: 14px;
+            color: #00ff88;
+            font-size: 13px;
+            font-family: monospace;
+            resize: none;
+            height: 120px;
+            line-height: 1.5;
+        }
+        .script-box .copy-btn {
+            margin-top: 12px;
+            padding: 12px 0;
+            width: 100%;
+            background: #00ff88;
+            border: none;
+            border-radius: 16px;
+            color: #000;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .script-box .copy-btn:active { transform: scale(0.96); }
+        .script-box .copy-btn.copied {
+            background: #ffaa00;
+        }
+        .script-box .close-popup-btn {
+            margin-top: 10px;
+            padding: 10px 0;
+            width: 100%;
+            background: #ff4444;
+            border: none;
+            border-radius: 16px;
+            color: #fff;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        /* POPUP HỖ TRỢ */
+        #supportPopup {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 9998;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        #supportPopup.show { display: flex; }
+        #supportPopup .support-box {
+            background: #0f0f1a;
+            border-radius: 24px;
+            padding: 30px 25px;
+            max-width: 380px;
+            width: 100%;
+            border: 2px solid #00ff88;
+            text-align: center;
+            position: relative;
+        }
+        #supportPopup .support-box .close-btn {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            background: none;
+            border: none;
+            color: #ff4444;
+            font-size: 28px;
+            cursor: pointer;
+        }
+        #supportPopup .support-box h2 {
+            color: #00ff88;
+            margin-bottom: 15px;
+        }
+        #supportPopup .support-box .admin-info {
+            background: #1a1a2e;
+            border-radius: 16px;
+            padding: 16px;
+            color: #ccc;
+            font-size: 16px;
+            line-height: 2;
+        }
+        #supportPopup .support-box .tiktok-btn {
+            width: 100%;
+            padding: 12px 0;
+            background: linear-gradient(135deg, #00f2ea, #ff0050);
+            border: none;
+            border-radius: 16px;
+            color: #fff;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 14px;
+        }
+        #supportPopup .support-box .tiktok-label {
+            color: #888;
+            font-size: 10px;
+            margin-top: 4px;
+        }
+        #supportPopup .support-box .close-support-btn {
+            margin-top: 16px;
+            padding: 12px 0;
+            width: 100%;
+            background: #00ff88;
+            border: none;
+            border-radius: 16px;
+            color: #000;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        @media (max-height: 600px) {
+            .container { padding: 10px 12px; }
+            .header-left h1 { font-size: 18px; }
+            .menu-item { padding: 20px 15px; min-width: 100px; }
+            .menu-item .icon { font-size: 40px; }
+            .menu-item .name { font-size: 16px; }
+            .dropdown-menu { top: 55px; right: 12px; min-width: 150px; }
+            .script-box textarea { height: 80px; font-size: 11px; }
+        }
+        @media (max-height: 480px) {
+            .container { padding: 6px 10px; }
+            .header { padding-bottom: 4px; border-bottom: none; }
+            .header-left h1 { font-size: 15px; }
+            .header-left p { font-size: 8px; }
+            .menu-item { padding: 12px 10px; min-width: 80px; }
+            .menu-item .icon { font-size: 30px; }
+            .menu-item .name { font-size: 12px; }
+            .menu-item .desc { display: none; }
+            .footer { display: none; }
+            .menu-dots { font-size: 22px; }
+            .dropdown-menu { top: 42px; right: 10px; min-width: 130px; }
+            .dropdown-menu .item { padding: 8px 12px; font-size: 11px; }
+            .script-box { padding: 16px 14px; }
+            .script-box textarea { height: 60px; font-size: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="mainApp">
+    <div class="header">
+        <div class="header-left">
+            <h1>👑 KhanhNguyen Make</h1>
+            <p>KhanhNguyen</p>
+        </div>
+        <button class="menu-dots" id="dotsBtn">⋮</button>
+    </div>
+
+    <div class="dropdown-menu" id="dropdownMenu">
+        <div class="item" id="supportBtn">
+            <span class="icon">🆘</span> HỖ TRỢ
+        </div>
+    </div>
+
+    <!-- CHỈ CÒN 1 MENU SCRIPT -->
+    <div class="menu-grid">
+        <div class="menu-item" id="scriptBtn">
+            <span class="icon">📜</span>
+            <div class="name">SCRIPT</div>
+            <div class="desc">Fly Make by KhanhNguyen</div>
+        </div>
+    </div>
+
+    <div class="footer">Made by KhanhNguyen | AppGeyser Ready</div>
+</div>
+
+<!-- POPUP HỖ TRỢ -->
+<div id="supportPopup">
+    <div class="support-box">
+        <button class="close-btn" id="closeSupport">✕</button>
+        <h2>🆘 HỖ TRỢ</h2>
+        <div class="admin-info">
+            <div>👤 <b style="color:#00ff88;">Admin:</b> KhanhNguyen</div>
+        </div>
+        <button class="tiktok-btn" id="tiktokSupportBtn">
+            <span>🎵</span> TIKTOK CỦA AD
+        </button>
+        <div class="tiktok-label">@khanhnguyenscriptall2511</div>
+        <button class="close-support-btn" id="closeSupportBtn">ĐÓNG</button>
+    </div>
+</div>
+
+<!-- POPUP SCRIPT -->
+<div class="script-popup" id="scriptPopup">
+    <div class="script-box">
+        <button class="close-btn" id="closeScript">✕</button>
+        <h2>📜 SCRIPT</h2>
+        <textarea id="scriptText" readonly>loadstring(game:HttpGet("https://gist.githubusercontent.com/KhanhNguyenMods/b825c45be0287a677ac559fb5748b615/raw/0a0a34a96edad1e2a4e70a8efe0a65a221cb461b/gistfile1.txt"))()</textarea>
+        <button class="copy-btn" id="copyScriptBtn">📋 SAO CHÉP</button>
+        <button class="close-popup-btn" id="closeScriptBtn">ĐÓNG</button>
+    </div>
+</div>
+
+<script>
+    // ==================== 3 CHẤM TOGGLE ====================
+    const dotsBtn = document.getElementById('dotsBtn');
+    const dropdown = document.getElementById('dropdownMenu');
+    let isOpen = false;
+
+    dotsBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        isOpen = !isOpen;
+        dropdown.classList.toggle('show', isOpen);
+    });
+
+    document.addEventListener('click', function() {
+        if (isOpen) {
+            dropdown.classList.remove('show');
+            isOpen = false;
+        }
+    });
+
+    // ==================== HỖ TRỢ ====================
+    const supportBtn = document.getElementById('supportBtn');
+    const supportPopup = document.getElementById('supportPopup');
+    const closeSupport = document.getElementById('closeSupport');
+    const closeSupportBtn = document.getElementById('closeSupportBtn');
+    const tiktokSupportBtn = document.getElementById('tiktokSupportBtn');
+
+    const TIKTOK_URL = 'https://www.tiktok.com/@khanhnguyenscriptall2511';
+
+    function showSupportPopup() {
+        supportPopup.classList.add('show');
+        dropdown.classList.remove('show');
+        isOpen = false;
+    }
+
+    function hideSupportPopup() {
+        supportPopup.classList.remove('show');
+    }
+
+    supportBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        showSupportPopup();
+    });
+
+    closeSupport.addEventListener('click', hideSupportPopup);
+    closeSupportBtn.addEventListener('click', hideSupportPopup);
+
+    supportPopup.addEventListener('click', function(e) {
+        if (e.target === this) hideSupportPopup();
+    });
+
+    tiktokSupportBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        window.open(TIKTOK_URL, '_blank');
+        setTimeout(function() {
+            window.location.href = TIKTOK_URL;
+        }, 300);
+    });
+
+    // ==================== SCRIPT POPUP ====================
+    const scriptBtn = document.getElementById('scriptBtn');
+    const scriptPopup = document.getElementById('scriptPopup');
+    const closeScript = document.getElementById('closeScript');
+    const closeScriptBtn = document.getElementById('closeScriptBtn');
+    const copyScriptBtn = document.getElementById('copyScriptBtn');
+    const scriptText = document.getElementById('scriptText');
+
+    function showScriptPopup() {
+        scriptPopup.classList.add('show');
+        dropdown.classList.remove('show');
+        isOpen = false;
+    }
+
+    function hideScriptPopup() {
+        scriptPopup.classList.remove('show');
+        copyScriptBtn.textContent = '📋 SAO CHÉP';
+        copyScriptBtn.classList.remove('copied');
+    }
+
+    scriptBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        showScriptPopup();
+    });
+
+    closeScript.addEventListener('click', hideScriptPopup);
+    closeScriptBtn.addEventListener('click', hideScriptPopup);
+
+    scriptPopup.addEventListener('click', function(e) {
+        if (e.target === this) hideScriptPopup();
+    });
+
+    // ==================== SAO CHÉP ====================
+    copyScriptBtn.addEventListener('click', function() {
+        const text = scriptText.value;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function() {
+                copyScriptBtn.textContent = '✅ ĐÃ SAO CHÉP!';
+                copyScriptBtn.classList.add('copied');
+                setTimeout(function() {
+                    copyScriptBtn.textContent = '📋 SAO CHÉP';
+                    copyScriptBtn.classList.remove('copied');
+                }, 2000);
+            }).catch(function() {
+                fallbackCopy(text);
+            });
+        } else {
+            fallbackCopy(text);
+        }
+    });
+
+    function fallbackCopy(text) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.top = '-9999px';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+            document.execCommand('copy');
+            copyScriptBtn.textContent = '✅ ĐÃ SAO CHÉP!';
+            copyScriptBtn.classList.add('copied');
+            setTimeout(function() {
+                copyScriptBtn.textContent = '📋 SAO CHÉP';
+                copyScriptBtn.classList.remove('copied');
+            }, 2000);
+        } catch(e) {
+            alert('Không thể sao chép! Vui lòng copy thủ công.');
+        }
+        document.body.removeChild(textarea);
+    }
+
+    // ==================== APPGEYSER COMPAT ====================
+    history.pushState(null, null, location.href);
+    window.addEventListener('popstate', function() {
+        history.pushState(null, null, location.href);
+    });
+
+    document.addEventListener('contextmenu', function(e) {
+        e.preventDefault();
+    });
+
+    document.addEventListener('touchmove', function(e) {
+        if(e.target === document.body) e.preventDefault();
+    }, {passive: false});
+
+    window.addEventListener('load', function() {
+        setTimeout(function() {
+            window.scrollTo(0, 1);
+        }, 50);
+    });
+
+    console.log('[KhanhNguyen] App đã sẵn sàng - Fly Make by KhanhNguyen');
+</script>
+</body>
+  </html>
